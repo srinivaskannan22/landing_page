@@ -1,0 +1,141 @@
+body{
+    background: linear-gradient(to right ,rgb(120,14,13) 0%, rgb(222,110,74) 100%);
+    min-width: 100vw;   
+    min-height: 100vh;
+    transition: background 1s ease;
+}
+nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 50px;
+    flex-grow: 1;
+    color: white;
+}
+nav ul{
+    display:flex;
+    gap:20px;
+    list-style: none;
+}
+nav #button{
+    cursor: pointer;
+    border: none;  
+    color: white;
+    border: 1px solid white; 
+}
+
+nav #button:hover{
+    color: black;
+    background-color: white;
+}
+
+nav li:hover{
+    color: black;
+    cursor: pointer;
+}
+nav button{
+    cursor: pointer;
+    border: none;  
+    color: white;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: transparent;
+}
+nav button>img{
+    filter: invert(1);
+}
+nav button:hover{
+    border: 1px solid  white;
+}
+nav button:hover>img{
+    filter: invert(0);
+}
+.contanier{
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 50px;
+    gap: 50px;
+}
+.right_container img{
+    rotate: -45deg;
+}
+
+.footer{
+    display: flex;
+    margin: 0px;
+    gap: 0px;
+    min-width: 100vw;
+    min-height: 50px;
+    position: absolute;
+    bottom: 50px;
+
+}
+.footer img{
+    margin: 0px;
+    padding: 0px;
+    margin-left: 0px;
+    margin-right: 0px;
+    
+}
+.footer img:nth-child(2){
+   filter: hue-rotate(270deg);
+    
+}
+.footer img:nth-child(3){
+    filter: hue-rotate(90deg);
+     
+ }
+ .footer img:nth-child(4){
+    filter: hue-rotate(180deg);
+     
+ }
+
+ 
+ .footer img:hover{
+   transform: scale(1.2);
+   transform: translateY(-10px);
+   transition: all 0.3s ease-in-out;
+   cursor: pointer;
+    
+}
+.contanier{
+    width: 100vw;
+    height: 100vh;
+    /* background-color: red; */
+    margin: 0px;
+    padding: 0px;
+}
+.contanier .right_container{
+    width: 50%;
+    height: 100%;
+    display: flex;
+    /* background-color: white; */
+    /* align-items: center; */
+    justify-content: center;
+}
+.contanier .left_container{
+    width: 50%;
+    height: 100%;
+    color: rgb(236, 230, 230);
+    text-align: center;
+    align-content: center;
+    font-family: cursive;
+}
+.left_container p{
+    font-weight: bolder;
+    font-family: 'Times New Roman', Times, serif;
+}
+.contanier .right_container img{
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+   padding: 0px;
+   /* background-color: red; */
+
+}
+
+
+#imagerotation img{
+  background-color: red;
+}

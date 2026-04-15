@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeverFlow - Admin Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e2e8f0;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            padding: 32px;
+            border-radius: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-logo svg {
+            width: 32px;
+            height: 32px;
+            stroke: #2563eb;
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .header-title h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            color: #bfdbfe;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #2563eb;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1e293b;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #3b82f6 0%, #22d3ee 100%);
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-trend.up {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+        }
+
+        .stat-trend.down {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1e293b;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .chart-filter {
+            display: flex;
+            gap: 8px;
+            background: #1e293b;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: white;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1e293b;
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: #1e293b;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .activity-item:hover {
+            background: #334155;
+        }
+
+        .activity-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #22d3ee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .activity-details {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        /* User Table */
+        .table-container {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1e293b;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: #1e293b;
+        }
+
+        .data-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            color: white;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        .data-table tbody tr {
+            transition: background 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #1e293b;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+        }
+
+        .status-inactive {
+            background: rgba(156, 163, 175, 0.15);
+            color: #9ca3af;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(59, 130, 246, 0.3);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .search-input {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            background: #1e293b;
+            color: white;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <div class="header-logo">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                </div>
+                <div class="header-title">
+                    <h1>FeverFlow Dashboard</h1>
+                    <p>Real-time health monitoring and analytics</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="refreshData()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                    Refresh
+                </button>
+                <button class="btn btn-secondary" onclick="exportData()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading dashboard data...</p>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid" id="chartsGrid"></div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section" id="activitySection"></div>
+
+        <!-- User Table -->
+        <div class="table-container" id="tableContainer"></div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'http://localhost:8000';
+        let allUsers = [];
+
+        // Sample data generator
+        function generateSampleData() {
+            const users = [];
+            const names = ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Williams', 'Tom Brown', 'Lisa Davis', 'David Wilson', 'Emily Taylor'];
+            const locations = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad'];
+            const genders = ['Male', 'Female'];
+            
+            for (let i = 0; i < 50; i++) {
+                const name = names[Math.floor(Math.random() * names.length)];
+                users.push({
+                    user_id: 1000 + i,
+                    username: name,
+                    mobile_no: `+91${Math.floor(Math.random() * 9000000000) + 1000000000}`,
+                    gender: genders[Math.floor(Math.random() * genders.length)],
+                    age: Math.floor(Math.random() * 60) + 18,
+                    location: locations[Math.floor(Math.random() * locations.length)],
+                    last_visit_date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+                    visit_count: Math.floor(Math.random() * 20) + 1
+                });
+            }
+            return users;
+        }
+
+        // Initialize Dashboard
+        async function initDashboard() {
+            try {
+                allUsers = generateSampleData();
+                
+                renderStats(allUsers);
+                renderCharts(allUsers);
+                renderActivity(allUsers);
+                renderUserTable(allUsers);
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        function renderStats(users) {
+            const totalUsers = users.length;
+            const activeUsers = users.filter(u => new Date(u.last_visit_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)).length;
+            const totalVisits = users.reduce((sum, u) => sum + u.visit_count, 0);
+            const avgAge = Math.round(users.reduce((sum, u) => sum + u.age, 0) / users.length);
+
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up">↑ 12.5%</div>
+                    </div>
+                    <div class="stat-value">${totalUsers.toLocaleString()}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up">↑ 8.2%</div>
+                    </div>
+                    <div class="stat-value">${activeUsers.toLocaleString()}</div>
+                    <div class="stat-label">Active Users (7 days)</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up">↑ 23.1%</div>
+                    </div>
+                    <div class="stat-value">${totalVisits.toLocaleString()}</div>
+                    <div class="stat-label">Total Visits</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa);">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-trend down">↓ 2.3%</div>
+                    </div>
+                    <div class="stat-value">${avgAge}</div>
+                    <div class="stat-label">Average Age</div>
+                </div>
+            `;
+
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+        }
+
+        function renderCharts(users) {
+            const chartsHTML = `
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">User Growth Trend</div>
+                        <div class="chart-filter">
+                            <button class="filter-btn active">7D</button>
+                            <button class="filter-btn">30D</button>
+                            <button class="filter-btn">90D</button>
+                        </div>
+                    </div>
+                    <div id="growthChart" style="height: 500px;"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Demographics</div>
+                    </div>
+                    <div id="demographicsChart" style="height: 500px;"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Location Distribution</div>
+                    </div>
+                    <div id="locationChart" style="height: 500px;"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Age Distribution</div>
+                    </div>
+                    <div id="ageChart" style="height: 500px;"></div>
+                </div>
+            `;
+
+            document.getElementById('chartsGrid').innerHTML = chartsHTML;
+
+            // Common Plotly layout configuration
+            const commonLayout = {
+                paper_bgcolor: '#0f172a',
+                plot_bgcolor: '#0f172a',
+                font: { color: '#cbd5e1' },
+                margin: { t: 40, r: 40, b: 60, l: 60 },
+                height: 500
+            };
+
+            const commonConfig = {
+                responsive: true,
+                displayModeBar: false
+            };
+
+            // Growth Chart
+            const growthTrace = {
+                x: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                y: [12, 19, 15, 25, 22, 30, 28],
+                type: 'scatter',
+                mode: 'lines+markers',
+                fill: 'tozeroy',
+                line: { color: '#3b82f6', width: 3, shape: 'spline' },
+                marker: { color: '#3b82f6', size: 8 },
+                fillcolor: 'rgba(59, 130, 246, 0.2)',
+                name: 'New Users'
+            };
+
+            Plotly.newPlot('growthChart', [growthTrace], {
+                ...commonLayout,
+                xaxis: { gridcolor: 'transparent', color: '#94a3b8' },
+                yaxis: { gridcolor: 'rgba(71, 85, 105, 0.3)', color: '#94a3b8', rangemode: 'tozero' },
+                showlegend: false
+            }, commonConfig);
+
+            // Demographics Chart
+            const genderCounts = users.reduce((acc, u) => {
+                acc[u.gender] = (acc[u.gender] || 0) + 1;
+                return acc;
+            }, {});
+
+            const demographicsTrace = {
+                labels: Object.keys(genderCounts),
+                values: Object.values(genderCounts),
+                type: 'pie',
+                hole: 0.4,
+                marker: {
+                    colors: ['#3b82f6', '#22d3ee', '#f59e0b']
+                },
+                textinfo: 'label+percent',
+                textfont: { size: 14 }
+            };
+
+            Plotly.newPlot('demographicsChart', [demographicsTrace], {
+                ...commonLayout,
+                showlegend: true,
+                legend: { orientation: 'h', y: -0.1 }
+            }, commonConfig);
+
+            // Location Chart
+            const locationCounts = users.reduce((acc, u) => {
+                acc[u.location] = (acc[u.location] || 0) + 1;
+                return acc;
+            }, {});
+
+            const locationTrace = {
+                x: Object.keys(locationCounts),
+                y: Object.values(locationCounts),
+                type: 'bar',
+                marker: {
+                    color: '#3b82f6',
+                    line: { width: 0 }
+                }
+            };
+
+            Plotly.newPlot('locationChart', [locationTrace], {
+                ...commonLayout,
+                xaxis: { gridcolor: 'transparent', color: '#94a3b8' },
+                yaxis: { gridcolor: 'rgba(71, 85, 105, 0.3)', color: '#94a3b8', rangemode: 'tozero' },
+                showlegend: false
+            }, commonConfig);
+
+            // Age Distribution
+            const ageBuckets = { '18-25': 0, '26-35': 0, '36-45': 0, '46-55': 0, '56+': 0 };
+            users.forEach(u => {
+                if (u.age <= 25) ageBuckets['18-25']++;
+                else if (u.age <= 35) ageBuckets['26-35']++;
+                else if (u.age <= 45) ageBuckets['36-45']++;
+                else if (u.age <= 55) ageBuckets['46-55']++;
+                else ageBuckets['56+']++;
+            });
+
+            const ageTrace = {
+                x: Object.keys(ageBuckets),
+                y: Object.values(ageBuckets),
+                type: 'bar',
+                marker: {
+                    color: '#22d3ee',
+                    line: { width: 0 }
+                }
+            };
+
+            Plotly.newPlot('ageChart', [ageTrace], {
+                ...commonLayout,
+                xaxis: { gridcolor: 'transparent', color: '#94a3b8' },
+                yaxis: { gridcolor: 'rgba(71, 85, 105, 0.3)', color: '#94a3b8', rangemode: 'tozero' },
+                showlegend: false
+            }, commonConfig);
+        }
+
+        function renderActivity(users) {
+            const recentUsers = users.slice(0, 8);
+            
+            const activityHTML = `
+                <div class="section-header">
+                    <div class="section-title">Recent Activity</div>
+                    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;">View All</button>
+                </div>
+                <div class="activity-list">
+                    ${recentUsers.map(user => `
+                        <div class="activity-item">
+                            <div class="activity-avatar">${user.username.charAt(0)}</div>
+                            <div class="activity-content">
+                                <div class="activity-name">${user.username}</div>
+                                <div class="activity-details">
+                                    ${user.gender} • ${user.age} years • ${user.location} • ${user.visit_count} visits
+                                </div>
+                            </div>
+                            <div class="activity-time">${new Date(user.last_visit_date).toLocaleDateString()}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('activitySection').innerHTML = activityHTML;
+        }
+
+        function renderUserTable(users) {
+            const tableHTML = `
+                <div class="section-header">
+                    <div class="section-title">User Management</div>
+                    <div style="display: flex; gap: 12px;">
+                        <input 
+                            type="text" 
+                            class="search-input"
+                            placeholder="Search users..." 
+                            oninput="filterTable(this.value)"
+                        >
+                        <button class="btn btn-primary" style="padding: 10px 20px; font-size: 13px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Add User
+                        </button>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>Gender</th>
+                            <th>Age</th>
+                            <th>Location</th>
+                            <th>Visits</th>
+                            <th>Last Visit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        ${users.slice(0, 15).map(user => {
+                            const isActive = new Date(user.last_visit_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+                            return `
+                                <tr>
+                                    <td>#${user.user_id}</td>
+                                    <td><strong>${user.username}</strong></td>
+                                    <td>${user.mobile_no}</td>
+                                    <td>${user.gender}</td>
+                                    <td>${user.age}</td>
+                                    <td>${user.location}</td>
+                                    <td><strong>${user.visit_count}</strong></td>
+                                    <td>${new Date(user.last_visit_date).toLocaleDateString()}</td>
+                                    <td>
+                                        <span class="status-badge ${isActive ? 'status-active' : 'status-inactive'}">
+                                            ${isActive ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-small" onclick="viewUser(${user.user_id})">View</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('tableContainer').innerHTML = tableHTML;
+        }
+
+        // Utility Functions
+        function refreshData() {
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Refreshing data...</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                initDashboard();
+            }, 1000);
+        }
+
+        function exportData() {
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + "User ID,Name,Mobile,Gender,Age,Location,Visits,Last Visit\n"
+                + allUsers.map(u => 
+                    `${u.user_id},${u.username},${u.mobile_no},${u.gender},${u.age},${u.location},${u.visit_count},${u.last_visit_date}`
+                ).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "feverflow_users.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function filterTable(searchTerm) {
+            const filteredUsers = allUsers.filter(user => 
+                user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                user.mobile_no.includes(searchTerm) ||
+                user.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                user.user_id.toString().includes(searchTerm)
+            );
+
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = filteredUsers.slice(0, 15).map(user => {
+                const isActive = new Date(user.last_visit_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+                return `
+                    <tr>
+                        <td>#${user.user_id}</td>
+                        <td><strong>${user.username}</strong></td>
+                        <td>${user.mobile_no}</td>
+                        <td>${user.gender}</td>
+                        <td>${user.age}</td>
+                        <td>${user.location}</td>
+                        <td><strong>${user.visit_count}</strong></td>
+                        <td>${new Date(user.last_visit_date).toLocaleDateString()}</td>
+                        <td>
+                            <span class="status-badge ${isActive ? 'status-active' : 'status-inactive'}">
+                                ${isActive ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-secondary btn-small" onclick="viewUser(${user.user_id})">View</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewUser(userId) {
+            const user = allUsers.find(u => u.user_id === userId);
+            if (user) {
+                alert(`User Details:\n\nID: ${user.user_id}\nName: ${user.username}\nMobile: ${user.mobile_no}\nGender: ${user.gender}\nAge: ${user.age}\nLocation: ${user.location}\nVisits: ${user.visit_count}\nLast Visit: ${new Date(user.last_visit_date).toLocaleDateString()}`);
+            }
+        }
+
+        // Initialize dashboard on page load
+        window.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
